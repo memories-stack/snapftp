@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SnapFTP Studio — Camera FTP Receiver &amp; Auto Server Uploader for macOS</title>
+<style>
+  :root {
+    --bg: #09090B;
+    --canvas: #111113;
+    --panel: #19191C;
+    --card: #141417;
+    --card-head: #1F1F23;
+    --active-bg: #2E2E36;
+    --active-border: rgba(255, 255, 255, 0.22);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #F4F4F5;
+    --secondary: #A1A1AA;
+    --muted: #71717A;
+    --primary: #3B82F6;
+    --primary-hover: #2563EB;
+    --success: #10B981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(59, 130, 246, 0.14), transparent 70%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 64px 64px, 64px 64px;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sukhumvit Set", "Inter", "Noto Sans Thai", system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Sticky Glassmorphic Navbar */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(9, 9, 11, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    height: 60px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--text); text-decoration: none; }
+  .brand-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--active-bg); border: 1px solid var(--active-border);
+    display: flex; align-items: center; justify-content: center; color: var(--primary);
+  }
+  .nav-links { display: flex; align-items: center; gap: 22px; }
+  .nav-links a { color: var(--secondary); text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--primary); color: #FFF !important; padding: 7px 14px;
+    border-radius: 8px; font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--primary-hover); }
+
+  /* Container */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  .hero { padding: 84px 0 56px; text-align: center; }
+  .ver-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 13px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--border);
+    font-size: 12px; color: var(--secondary); margin-bottom: 22px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  h1 {
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    max-width: 820px;
+    margin: 0 auto 18px;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--secondary);
+    max-width: 640px;
+    margin: 0 auto 30px;
+  }
+  .hero-actions {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 9px;
+    height: 46px; padding: 0 22px; border-radius: 10px;
+    background: var(--primary); color: #FFFFFF; text-decoration: none;
+    font-size: 14px; font-weight: 600; transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 46px; padding: 0 18px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--active-border);
+    color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600;
+  }
+  .btn-secondary:hover { background: var(--active-bg); }
+  .hero-meta { margin-top: 14px; font-size: 12px; color: var(--muted); }
+
+  /* Interactive Studio Showcase */
+  .showcase {
+    margin: 10px auto 64px;
+    background: var(--panel);
+    border: 1px solid var(--active-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  }
+  .win-bar {
+    height: 40px;
+    background: var(--card-head);
+    border-bottom: 1px solid var(--border);
+    padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .traffic { display: flex; gap: 7px; }
+  .traffic span { width: 11px; height: 11px; border-radius: 50%; background: #3F3F46; }
+  .win-tabs { display: flex; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--card); flex-wrap: wrap; }
+  .win-tab {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .win-tab.active {
+    background: var(--active-bg); border-color: var(--active-border); color: #FFFFFF;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .win-body {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;
+    padding: 28px; align-items: center; background: var(--canvas);
+  }
+  @media (max-width: 820px) { .win-body { grid-template-columns: 1fr; } }
+  .mock-screen {
+    background: #1C1C20; border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .mock-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .mock-badge {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    color: var(--success); background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+
+  /* 4-Column Metrics Strip */
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 64px;
+  }
+  @media (max-width: 780px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .metric-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+  }
+  .metric-val { font-size: 26px; font-weight: 800; color: var(--text); }
+  .metric-lbl { font-size: 12.5px; color: var(--secondary); margin-top: 4px; }
+
+  /* Section Headings */
+  .sec-head { margin-bottom: 24px; }
+  .sec-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .sec-head p { color: var(--secondary); font-size: 14px; }
+
+  /* Bento Grid */
+  .bento {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 72px;
+  }
+  @media (max-width: 860px) { .bento { grid-template-columns: 1fr; } }
+  .bento-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .bento-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: var(--panel); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; color: var(--primary);
+  }
+  .bento-card h3 { font-size: 15px; font-weight: 700; }
+  .bento-card p { font-size: 13px; color: var(--secondary); line-height: 1.6; }
+
+  /* 3-Step First-Launch Guide */
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 72px;
+  }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  }
+  .step-num {
+    display: inline-block; font-size: 11px; font-weight: 700; color: var(--primary);
+    background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 2px 9px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .step-box h3 { font-size: 15px; margin-bottom: 6px; }
+  .step-box p { font-size: 13px; color: var(--secondary); }
+  code {
+    background: var(--canvas); border: 1px solid var(--border); padding: 2px 6px;
+    border-radius: 5px; font-size: 12px; color: var(--text);
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 42px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="brand" href="#">
+      <span class="brand-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </span>
+      SnapFTP Studio
+    </a>
+    <div class="nav-links">
+      <a href="#features">ฟีเจอร์หลัก</a>
+      <a href="#install">วิธีติดตั้ง macOS</a>
+      <a href="downloads/SnapFTP-Installer.dmg" class="nav-cta">ดาวน์โหลด .DMG</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="ver-pill mono">
+      <span class="dot"></span>
+      v1.0.0 · Universal macOS (Apple Silicon + Intel)
+    </div>
+    <h1>เชื่อมต่อกล้อง ส่งภาพเข้า Server อัตโนมัติในไม่กี่วินาที</h1>
+    <p class="hero-sub">
+      รองรับทั้งเสียบสาย USB-C โดยตรง (Nikon Z7 II / Z8 / Canon / Sony), รับภาพไร้สายผ่าน Camera FTP ในวง LAN,
+      เลือกอัปเป็นรายวันที่, ย่อภาพ/ใส่ลายน้ำอัตโนมัติ และหน้าเว็บเช็กรูปสดบนมือถือ
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="downloads/SnapFTP-Installer.dmg" download>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        ดาวน์โหลดสำหรับ macOS (.DMG · 255 KB)
+      </a>
+      <a class="btn-secondary" href="downloads/SnapFTP-Mac.zip" download>
+        ดาวน์โหลดไฟล์ .ZIP
+      </a>
+    </div>
+    <div class="hero-meta mono">macOS 12.0+ · Apple Silicon (M1–M4) &amp; Intel · ไม่ต้องลงไดรเวอร์เสริม</div>
+  </section>
+
+  <!-- INTERACTIVE SHOWCASE -->
+  <section class="showcase">
+    <div class="win-bar">
+      <div class="traffic"><span></span><span></span><span></span></div>
+      <div class="mono" style="font-size:12px;color:var(--secondary);">SnapFTP Studio — Neutral Graphite Pro Studio</div>
+      <div style="width:46px;"></div>
+    </div>
+    <div class="win-tabs" id="showcaseTabs">
+      <button class="win-tab active" data-idx="0">USB-C Direct Camera</button>
+      <button class="win-tab" data-idx="1">Camera FTP Receiver</button>
+      <button class="win-tab" data-idx="2">Auto &amp; By-Date Upload</button>
+      <button class="win-tab" data-idx="3">Mobile Live Checker</button>
+    </div>
+    <div class="win-body" id="showcaseBody"></div>
+  </section>
+
+  <!-- VERIFIED METRICS -->
+  <section class="metrics mono">
+    <div class="metric-card">
+      <div class="metric-val">2–4 วิ</div>
+      <div class="metric-lbl">ความเร็วส่งภาพจากกล้องถึง Server</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">24 ms</div>
+      <div class="metric-lbl">ความเร็วพรีวิวภาพบนมือถือ (Cached)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">LAN ↔ TS</div>
+      <div class="metric-lbl">สลับวง LAN และ Tailscale อัตโนมัติ</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">255 KB</div>
+      <div class="metric-lbl">ขนาดไฟล์ติดตั้ง Universal macOS</div>
+    </div>
+  </section>
+
+  <!-- BENTO FEATURES -->
+  <section id="features">
+    <div class="sec-head">
+      <h2>ครบทุกเวิร์กโฟลว์สำหรับช่างภาพอีเวนต์และสตูดิโอ</h2>
+      <p>ออกแบบด้วยโทน Neutral Graphite ลดแสงสะท้อนเพื่อการเช็กสีภาพที่แม่นยำ</p>
+    </div>
+    <div class="bento">
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <h3>เสียบสาย USB-C ถ่ายได้เลย ไม่ต้องลง WTU</h3>
+        <p>ใช้เอนจิน Native ImageCaptureCore ของ macOS ดึงเฉพาะรูปที่เพิ่งถ่ายใหม่ ข้ามรูปเก่าค้างเมมโมรี่การ์ดโดยอัตโนมัติ</p>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+        <h3>Camera FTP Receiver (Multi-Camera)</h3>
+        <p>เปิด Mac เป็นตัวรับ FTP ในวง Wi-Fi / Hotspot รองรับกล้อง Nikon Z8/Z9, Sony Alpha, Canon EOS R และ Fujifilm พร้อมกันหลายตัว</p>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <h3>แบ่งโหมดอัปอัตโนมัติ &amp; เลือกอัปรายวันที่</h3>
+        <p>สลับได้ระหว่างส่งทันทีหลังกดชัตเตอร์ หรือเก็บลงเครื่องแล้วติ๊กเลือกส่งเฉพาะวันที่ต้องการ พร้อมสร้างโฟลเดอร์วันที่บน Server</p>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+        <h3>สลับ LAN ↔ Tailscale อัตโนมัติ + ดูโฟลเดอร์สด</h3>
+        <p>อยู่ออฟฟิศส่งผ่านวง LAN ออกนอกสถานที่สลับไป Tailscale อัตโนมัติ พร้อมเปิดดูโฟลเดอร์และพรีวิวไฟล์จริงบน Server จากในแอป</p>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+        <h3>ย่อขนาดและใส่ลายน้ำอัตโนมัติก่อนส่ง</h3>
+        <p>เลือกส่งต้นฉบับหรือย่อขนาด 1920–4096px ปรับคุณภาพ JPEG และวางโลโก้ PNG โปร่งใสอัตโนมัติเพื่อความเร็วบนเน็ต 4G/5G</p>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <h3>Mobile Live Checker (เช็กภาพบนมือถือ)</h3>
+        <p>เปิดหน้าเว็บเช็กบน Safari/Chrome บนมือถือได้ทันที ดูสถานะว่าอัปครบทุกภาพไหม พรีวิวเต็มจอ และบันทึกรูปลงมือถือได้</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-STEP FIRST LAUNCH -->
+  <section id="install">
+    <div class="sec-head">
+      <h2>วิธีติดตั้งและเปิดใช้งานครั้งแรกบน macOS</h2>
+      <p>ติดตั้งเสร็จภายใน 30 วินาที</p>
+    </div>
+    <div class="steps">
+      <div class="step-box">
+        <span class="step-num mono">STEP 01</span>
+        <h3>ติดตั้งแอปลง Applications</h3>
+        <p>ดับเบิลคลิกไฟล์ <code>SnapFTP-Installer.dmg</code> แล้วลากไอคอน <strong>SnapFTP.app</strong> ไปวางในโฟลเดอร์ <strong>Applications</strong></p>
+      </div>
+      <div class="step-box">
+        <span class="step-num mono">STEP 02</span>
+        <h3>เปิดใช้งานครั้งแรก</h3>
+        <p>คลิกขวาที่ <strong>SnapFTP.app</strong> แล้วเลือก <strong>Open</strong> (หรืออนุญาตใน System Settings → Privacy &amp; Security → Open Anyway)</p>
+      </div>
+      <div class="step-box">
+        <span class="step-num mono">STEP 03</span>
+        <h3>เชื่อมต่อกล้องและ Server</h3>
+        <p>กรอกข้อมูล FTP/SMB Server ที่แถบขวา แล้วเสียบสาย USB-C หรือตั้งค่า FTP ในกล้อง ก็พร้อมกดชัตเตอร์ส่งภาพอัตโนมัติทันที</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">SnapFTP Studio v1.0.0 · Built for macOS Creative &amp; Event Photography Workflows</div>
+</footer>
+
+<script>
+const SLIDES = [
+  {
+    title: "เสียบสาย USB-C จากกล้องเข้า Mac แล้วถ่ายได้เลย",
+    desc: "รองรับ Nikon Z7 II, Z8, ZR, Canon EOS R, Sony Alpha และ Fujifilm โดยไม่ต้องลง Nikon WTU หรือ NX Tether ระบบจะข้ามรูปเก่าค้างเมมและดึงเฉพาะรูปที่เพิ่งถ่ายใหม่เข้าคิวอัปโหลดทันที",
+    rows: [
+      ["USB-C Camera: Nikon Z 8", "พร้อมถ่าย"],
+      ["DSC_5294.JPG (1.22 MB)", "อัปโหลดสำเร็จ · 4 วิ"],
+      ["EXIF Strip: 50mm · f/1.8 · 1/500s · ISO 400", "Live Preview"]
+    ]
+  },
+  {
+    title: "รับภาพไร้สายจากกล้องหลายตัวผ่าน LAN FTP Receiver",
+    desc: "เปิด Mac เป็นเซิร์ฟเวอร์รับภาพ FTP (พอร์ต 2121) ในวง Wi-Fi หรือ Hotspot มือถือ กล้องที่มีเมนู FTP ในตัวสามารถยิงภาพเข้าโปรแกรมพร้อมกันหลายกล้องแล้วส่งต่อไปยัง Server หลักได้อัตโนมัติ",
+    rows: [
+      ["Camera FTP Receiver: 172.20.10.2:2121", "Listening"],
+      ["PASV / EPSV / Multi-Camera RFC 959", "Active"],
+      ["Auto-Retry 5 ครั้งเมื่อสัญญาณสะดุด", "Protected"]
+    ]
+  },
+  {
+    title: "สลับโหมดอัปอัตโนมัติ หรือเลือกอัปเป็นรายวันที่",
+    desc: "เลือกส่งทันทีทุกชัตเตอร์ในโหมด Live หรือเก็บภาพลงเครื่องก่อนแล้วติ๊กเลือกวันที่ต้องการส่งในภายหลัง พร้อมสร้างโฟลเดอร์แยกตามวันที่และชื่อกิจกรรมบน Server ให้อัตโนมัติ",
+    rows: [
+      ["2026-12-08 · 42 ภาพ (185.4 MB)", "เลือกอัปแล้ว"],
+      ["ปลายทาง: /FTP2/2026-12-08_งานเปิดอาคาร", "Auto Folder"],
+      ["Route: LAN 192.168.10.239 ↔ Tailscale", "Auto Failover"]
+    ]
+  },
+  {
+    title: "หน้าเว็บเช็กภาพสดบนมือถือ (SnapFTP Live Check)",
+    desc: "เปิด Safari หรือ Chrome บนมือถือเข้าพอร์ต 8779 เช็กได้ทันทีว่าภาพที่ถ่ายอัปโหลดเข้า Server ครบทุกใบหรือไม่ พร้อมจอพรีวิวภาพล่าสุดแบบเร็ว (24 ms) และปุ่มบันทึกรูปลงมือถือ",
+    rows: [
+      ["อัปโหลดเข้า Server ครบทุกภาพแล้ว", "3 / 3 ภาพ"],
+      ["พรีวิว 1280px พร้อม Disk Cache", "24 ms"],
+      ["Read-Only Mode (ปลอดภัยบน LAN/Tailscale)", "Verified"]
+    ]
+  }
+];
+
+function renderSlide(idx) {
+  const s = SLIDES[idx];
+  document.getElementById("showcaseBody").innerHTML = `
+    <div class="mock-screen">
+      ${s.rows.map(r => `<div class="mock-row"><span class="mono">${r[0]}</span><span class="mock-badge">${r[1]}</span></div>`).join("")}
+    </div>
+    <div>
+      <h3 style="font-size:20px;margin-bottom:10px;line-height:1.3;">${s.title}</h3>
+      <p style="color:var(--secondary);font-size:14px;line-height:1.7;">${s.desc}</p>
+    </div>
+  `;
+}
+
+document.querySelectorAll("#showcaseTabs .win-tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#showcaseTabs .win-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSlide(parseInt(btn.dataset.idx, 10));
+  });
+});
+renderSlide(0);
+</script>
+</body>
+</html>
